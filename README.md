@@ -1,48 +1,32 @@
-# YOLO Object Detection Project
+# Construction site safety detection
 
-## Overview
-This project uses YOLOv8 to perform object detection tasks.
+This project uses YOLOv8 to detect workers, protective equipment and vehicles in construction footage. The ten labels in [data.yaml](data.yaml) include hardhats, masks, safety vests and their absence.
 
-## Features
-- Dataset preparation
-- Model training
-- Model evaluation
-- Detection visualization
+The repository includes [a sample video](hardhat.mp4), training and playback scripts, and base model weights. Training requires a separate labelled dataset. The task-specific checkpoint used for video playback is also separate.
 
-## Tech Stack
-Python, YOLOv8, PyTorch, OpenCV
+## Review predictions on video
 
-## Results
-This project includes a sample video input (`hardhat.mp4`) and detection scripts for testing YOLO-based object detection.
+1. Install the Python dependencies in a virtual environment.
 
-Example result screenshots can be added in the `results/` folder
+   ```bash
+   python -m pip install ultralytics opencv-python
+   ```
 
-## What I Learned
-- Training deep learning models
-- Hyperparameter tuning
-- Evaluating model performance
+2. Place your trained checkpoint at `runs_train/yolov8n_safehat/weights/best.pt`, or edit the model path in [test.py](test.py).
+3. Run the viewer from the repository root on a computer with a display.
 
-## How to Run
+   ```bash
+   python test.py
+   ```
 
-1. Install dependencies:
+The viewer runs on the CPU and displays detections above a confidence threshold of 0.25. It leaves the original video unchanged.
+
+## Train a model
+
+Update the local dataset path and validation split in [data.yaml](data.yaml). Check that the class order matches your annotations. [generate_yaml.py](generate_yaml.py) contains the dataset configuration helper.
+
+[train.py](train.py) starts from `yolov8n.pt` and uses 640-pixel images, a batch size of 16 and up to 60 epochs. It selects GPU 0 by default. Set `device="cpu"` if needed, and replace the final `some_test_images` placeholder with a real image directory before running the script.
 
 ```bash
-pip install ultralytics opencv-python
-
-Train the model:
 python train.py
-Run detection / testing:
-python test.py
-
-## Project Structure
-
-```text
-Yolo-object-detection/
-├── README.md
-├── data.yaml
-├── generate_yaml.py
-├── train.py
-├── test.py
-├── hardhat.mp4
-├── yolo11n.pt
-└── yolov8n.pt
+```
